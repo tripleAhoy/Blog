@@ -11,6 +11,9 @@ const port = 5000 || process.env.PORT;
 // connecting to DB
 connectDB();
 
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
 app.use(express.static('public'));
 
 // Template Engine

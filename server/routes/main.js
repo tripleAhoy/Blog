@@ -41,6 +41,64 @@ router.get('', async (req, res) => {
 
 });
 
+/**
+ * GET /
+ * Posts :id
+ */
+
+router.get('/post/:id', async (req, res) => {
+  try {
+    let slug = req.params.id;
+  
+    const data = await Post.findById({_id: slug});
+
+    const locals = {
+      title: data.title,
+      description: "Free Blog App"
+    }
+
+    res.render('post', { locals, data });
+  } catch (error) {
+    console.log(error);
+  }
+});
+
+
+/**
+ * POST/
+ * Posts = searchTerm
+ */
+
+router.post('/search', async (req, res) => {
+  try {
+    const locals = {
+      title: "Search",
+      description: "Free Blog App."
+    }
+
+    let searchTerm = req.body.searchTerm;
+    const searchNoSpecialChar = searchTerm.replace(/[^a-zA-Z0-9]/g, "")
+
+    const data = await Post.find({
+      $or: [
+        { title: { $regex: new RegExp(searchNoSpecialChar, 'i') }},
+        { body: { $regex: new RegExp(searchNoSpecialChar, 'i') }}
+      ]
+    });
+
+    
+    res.render('search', { locals, data });
+  } catch (error) {
+    console.log(error);
+  }
+
+});
+
+
+
+
+
+
 router.get('/about', (req, res) => {
   res.render('about');
 });

@@ -51,6 +51,8 @@ router.get('/admin', async (req, res) => {
   }
 });
 
+
+
 /**
  * POST /
  * Admin page login
@@ -100,7 +102,8 @@ router.get('/dashboard', authMiddleware, async (req, res) => {
         const data = await Post.find();
          res.render('admin/dashboard', {
             locals, 
-            data
+            data,
+            layout: adminLayout
          });
 
     } catch (error) {
@@ -114,6 +117,107 @@ router.get('/dashboard', authMiddleware, async (req, res) => {
  * Admin create new post
  */
 
+router.get('/add-post', authMiddleware, async (req, res) => {
+    try {
+        const locals = {
+            title: "Add Post",
+            description: "Free Blog App"
+        }
+
+        const data = await Post.find();
+         res.render('admin/add-post', {
+            locals,
+            layout: adminLayout
+         });
+
+    } catch (error) {
+        console.log(error);
+    }
+});
+
+
+
+/**
+ * GET /
+ * Admin create post
+ */
+
+router.get('/edit-post/:id', authMiddleware, async (req, res) => {
+    try {
+
+        const locals = {
+            title: "Edit Post",
+            description: "Free Blog App"
+        }
+
+        const data = await Post.findOne({ _id: req.params.id });
+
+        res.render('admin/edit-post', {
+            locals,
+            data,
+            layout: adminLayout
+        });
+
+    } catch (error) {
+        console.log(error);
+    }
+});
+
+
+
+
+
+/**
+ * PUT /
+ * Admin edit post
+ */
+
+router.put('/edit-post/:id', authMiddleware, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { title, body } = req.body;
+
+        await Post.findByIdAndUpdate(req.params.id, { title: req.body.tittle,
+        body: req.body.body,
+        updatedAt: Date.now()
+     });
+
+        res.redirect(`/edit-post/${req.params.id}`);
+    } catch (error) {
+        console.log(error);
+    }
+});
+
+
+
+
+
+/**
+ * POST /
+ * Admin create post
+ */
+
+router.post('/add-post', authMiddleware, async (req, res) => {
+    try {
+
+        try {
+            const newPost = new Post ({
+                title: req.body.title,
+                body: req.body.body,
+                status: req.body.status,
+                allowComments: req.body.allowComments === 'on' ? true : false
+            });
+            
+            await newPost.save();
+            res.redirect('/dashboard');
+        } catch (error) {
+            console.log(error);
+        }
+
+    } catch (error) {
+        console.log(error);
+    }
+});
 
 
 
@@ -141,6 +245,34 @@ router.post('/register', async (req, res) => {
         console.log(error);
     }
 });
+
+
+
+/**
+ * DELETE /
+ * Admin Delete post
+ */
+
+router.delete('/delete-post/:id', authMiddleware, async (req, res) => {
+    try {
+        await Post.findByIdAndDelete(req.params.id);
+        res.redirect('/dashboard');
+    } catch (error) {
+        console.log(error);
+    }
+});
+
+
+/**
+ * GET /
+ * Admin Logout
+ */
+
+router.get('/logout', (req, res) => {
+    res.clearCookie('token');
+    res.redirect('/admin');
+});
+
 
 
 module.exports = router;

@@ -32,7 +32,8 @@ router.get('', async (req, res) => {
       const prevPage = parseInt(page) - 1;
 
       res.render('index', { 
-        locals, data, currentPage: parseInt(page), hasNextPage, nextPage, prevPage 
+        locals, data, currentPage: parseInt(page), hasNextPage, nextPage, prevPage,
+        currentRoute: '/'
       });
 
     } catch (error) {
@@ -54,7 +55,8 @@ router.get('/post/:id', async (req, res) => {
 
     const locals = {
       title: data.title,
-      description: "Free Blog App"
+      description: "Free Blog App",
+      currentRoute: `/post/${slug}`
     }
 
     res.render('post', { locals, data });
@@ -95,16 +97,29 @@ router.post('/search', async (req, res) => {
 });
 
 
-
-
-
+/**
+ * GET/
+ * About page
+ */
 
 router.get('/about', (req, res) => {
-  res.render('about');
+  res.render('about', {
+    currentRoute: '/about'
+  });
 });
 
+
+
+/**
+ * GET/
+ * Contact page
+ */
+
+
 router.get('/contact', (req, res) => {
-  res.render('contact');
+  res.render('contact', {
+    currentRoute: '/contact'
+  });
 });
 
 module.exports = router;
